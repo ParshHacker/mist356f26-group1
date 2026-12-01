@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+
+# Private settings (API key, connection string) and locally saved price history
+API/appsettings.Local.json
+API/local-data/
+
+# Editor and OS files
+.vs/
+*.user
+.DS_Store
+Thumbs.db
+__pycache__/

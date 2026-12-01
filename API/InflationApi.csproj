@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <!-- Targets whichever .NET SDK is installed (8 or newer), so nobody on the team
+         has to install a specific version. To pin one, replace with e.g. net10.0. -->
+    <TargetFramework>net$(BundledNETCoreAppTargetFrameworkVersion)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>InflationApi</RootNamespace>
+    <AssemblyName>InflationApi</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The AI agent (Microsoft Agent Framework + OpenAI-compatible chat client). -->
+    <PackageReference Include="Microsoft.Agents.AI.OpenAI" Version="1.28.0" />
+    <!-- SQL Server driver. Only used when Data:SqlConnectionString is set. -->
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.6" />
+  </ItemGroup>
+
+</Project>

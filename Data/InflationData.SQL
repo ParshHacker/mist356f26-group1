@@ -48,7 +48,7 @@ go
 create table ITEMPRICE (
     ItemID UNIQUEIDENTIFIER NOT NULL,
     PriceDate DATE NOT NULL,
-    Price DECIMAL(10,2) NOT NULL,
+    Price DECIMAL(10,3) NOT NULL,                      -- 3 decimals: BLS publishes average prices to a tenth of a cent
     constraint PK_ItemPrice Primary Key (ItemID, PriceDate),
     constraint FK_ItemPrice_Item FOREIGN KEY (ItemID) REFERENCES ITEM(ItemID),
     constraint CK_ItemPrice_Price CHECK (Price >= 0)

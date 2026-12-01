@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Inflation Comparison System</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23FFD84A'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='20' font-weight='700' text-anchor='middle' fill='%231A2421'%3E$%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <h1 class="topbar-title">Inflation Comparison System</h1>
+    <p class="topbar-meta">
+      <span id="data-through"></span>
+      <span id="signed-in" class="topbar-user"></span>
+      <a class="topbar-jump" href="#assistant"><span class="when-wide">Ask the assistant</span><span class="when-narrow">Assistant</span></a>
+    </p>
+  </header>
+
+  <div class="layout">
+
+    <main class="sheet">
+
+      <!-- 1. The form -->
+      <section class="block" aria-labelledby="check-title">
+        <h2 id="check-title">What did you pay?</h2>
+        <form id="check-form" class="check-form" novalidate>
+          <div class="field field-item">
+            <label for="item-input">Item</label>
+            <div class="combo">
+              <input id="item-input" type="text" role="combobox" autocomplete="off" spellcheck="false"
+                     aria-autocomplete="list" aria-expanded="false" aria-controls="item-list"
+                     placeholder="Search items, like milk or gasoline">
+              <ul id="item-list" class="combo-list" role="listbox" aria-label="Items" tabindex="-1" hidden></ul>
+            </div>
+          </div>
+          <div class="field field-price">
+            <label for="price-input">Price paid</label>
+            <div class="money">
+              <span aria-hidden="true">$</span>
+              <input id="price-input" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00">
+            </div>
+          </div>
+          <div class="field field-qty">
+            <label for="qty-input">For how many</label>
+            <div class="qty">
+              <input id="qty-input" type="text" inputmode="decimal" autocomplete="off" value="1">
+              <span id="unit-label" class="qty-unit"></span>
+            </div>
+          </div>
+          <button id="check-button" class="button" type="submit">Check price</button>
+        </form>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+      </section>
+
+      <!-- 2. The verdict -->
+      <section id="result" class="block result" aria-live="polite" aria-labelledby="result-title">
+        <h2 id="result-title" class="visually-hidden">Result</h2>
+        <p id="result-empty" class="empty">
+          Pick an item and enter what you paid. You'll see whether it was over, under, or
+          just right against the U.S. average price.
+        </p>
+        <div id="result-body" hidden>
+          <div class="verdict-row">
+            <div class="tag tag-you">
+              <span class="tag-label">You paid</span>
+              <span id="tag-you-price" class="tag-price"></span>
+              <span id="tag-you-unit" class="tag-unit"></span>
+            </div>
+            <div class="verdict">
+              <p id="verdict-chip" class="chip"></p>
+              <p id="verdict-text" class="verdict-text"></p>
+              <p id="verdict-note" class="verdict-note"></p>
+            </div>
+            <div class="tag tag-expected">
+              <span class="tag-label">Expected</span>
+              <span id="tag-expected-price" class="tag-price"></span>
+              <span id="tag-expected-unit" class="tag-unit"></span>
+            </div>
+          </div>
+
+          <div id="rail" class="rail" role="img">
+            <div class="rail-track">
+              <div id="rail-fair" class="rail-fair"></div>
+              <div id="rail-expected" class="rail-expected"></div>
+              <div id="rail-marker" class="rail-marker"><span id="rail-marker-label" class="rail-marker-label"></span></div>
+            </div>
+            <div class="rail-scale">
+              <span class="rail-end rail-end-under">Under</span>
+              <span id="rail-low" class="rail-stop"></span>
+              <span id="rail-mid" class="rail-stop rail-stop-mid"></span>
+              <span id="rail-high" class="rail-stop"></span>
+              <span class="rail-end rail-end-over">Over</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. The trend -->
+      <section class="block" aria-labelledby="trend-title">
+        <div class="block-head">
+          <div>
+            <h2 id="trend-title">Price trend and forecast</h2>
+            <p id="trend-subtitle" class="subtitle"></p>
+          </div>
+          <div class="controls">
+            <div class="segmented" role="group" aria-label="History shown">
+              <button type="button" data-range="24">2 years</button>
+              <button type="button" data-range="60" aria-pressed="true">5 years</button>
+              <button type="button" data-range="0">All</button>
+            </div>
+            <label class="select">
+              <span>Forecast</span>
+              <select id="horizon">
+                <option value="12" selected>12 months</option>
+                <option value="24">24 months</option>
+                <option value="48">48 months</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <figure class="chart-figure">
+          <ul id="chart-keys" class="keys" aria-hidden="true">
+            <li><span class="key key-line"></span>BLS average</li>
+            <li><span class="key key-dash"></span>Forecast</li>
+            <li><span class="key key-band"></span>Likely range</li>
+            <li id="key-you" hidden><span class="key key-dot"></span>You paid</li>
+          </ul>
+          <div id="chart" class="chart" tabindex="0" role="img" aria-label="Price chart"></div>
+          <div id="chart-tip" class="tip" hidden></div>
+          <p id="chart-empty" class="empty" hidden>Pick an item to see its price trend.</p>
+          <figcaption id="chart-caption" class="caption"></figcaption>
+        </figure>
+
+        <details class="table-view">
+          <summary>Show the chart's numbers as a table</summary>
+          <div class="table-scroll" tabindex="0" role="group" aria-label="Chart numbers">
+            <table id="chart-table" class="data">
+              <thead><tr><th scope="col">Month</th><th scope="col">Source</th><th scope="col" class="num">Price</th><th scope="col" class="num">Low</th><th scope="col" class="num">High</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- 4. History -->
+      <section class="block" aria-labelledby="history-title">
+        <h2 id="history-title">Your price history</h2>
+        <p id="history-empty" class="empty" hidden></p>
+        <div class="table-scroll table-scroll-free" tabindex="0" role="group" aria-label="Price history table">
+          <table id="history-table" class="data" hidden>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Item</th>
+                <th scope="col" class="num">Paid</th>
+                <th scope="col" class="num">Expected</th>
+                <th scope="col" class="num">Difference</th>
+                <th scope="col">Verdict</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p id="history-note" class="caption" hidden>
+          One price per item per day: checking the same item again today replaces the earlier price.
+        </p>
+      </section>
+
+      <footer class="foot">
+        <p>
+          Prices are U.S. city averages from the Bureau of Labor Statistics. Your local store
+          can differ. Forecasts are estimates, not promises.
+        </p>
+      </footer>
+    </main>
+
+    <!-- The agent, alongside -->
+    <aside id="assistant" class="assistant" aria-labelledby="assistant-title">
+      <div class="assistant-head">
+        <h2 id="assistant-title">Ask the assistant</h2>
+        <button id="chat-reset" class="link-button" type="button">New chat</button>
+      </div>
+
+      <p id="chat-off" class="chat-off" hidden></p>
+
+      <div id="chat-log" class="chat-log" role="log" aria-live="polite" aria-label="Conversation">
+        <div id="chat-intro" class="chat-intro">
+          <p>Ask in your own words. The assistant looks up the same BLS numbers this page uses.</p>
+          <ul id="chat-ideas" class="ideas">
+            <li><button type="button">I paid $4.29 for a gallon of whole milk. Was that fair?</button></li>
+            <li><button type="button">What will a dozen eggs cost next fall?</button></li>
+            <li><button type="button">What have I logged so far?</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <form id="chat-form" class="chat-form">
+        <label for="chat-input" class="visually-hidden">Your question</label>
+        <textarea id="chat-input" rows="2" placeholder="Ask about a price" maxlength="2000"></textarea>
+        <button id="chat-send" class="button" type="submit">Send</button>
+      </form>
+    </aside>
+
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
